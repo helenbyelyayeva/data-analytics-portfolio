@@ -1,0 +1,521 @@
+WORKFLOW 02 — DATA PROCESSING
+Selected JavaScript Code Examples
+=================================
+
+Purpose
+-------
+This file contains the main JavaScript logic used in Workflow 02 of the
+Sales KPI & Reporting Automation project.
+
+Workflow 02 processes weekly Google Form submissions, validates employee
+and reporting data, removes duplicate submissions, groups valid records
+by employee, prepares KPI formulas, and structures records for Google
+Sheets upsert operations.
+
+These are n8n Code node examples, not standalone JavaScript scripts.
+They rely on n8n expressions and on data returned by the named workflow
+nodes. The node names referenced below must match the workflow.
+
+Code node overview
+------------------
+1. Prepare Employee Records
+   Matches employees, normalizes dates, validates submissions, creates
+   unique record IDs, separates invalid records, and keeps the latest
+   valid submission for each employee and reporting week.
+
+2. Prepare Sheet Operations
+   Groups processed records by employee and checks whether an employee
+   sheet already exists. It also retrieves the template sheet ID needed
+   by the workflow's sheet-creation branch.
+
+3. Prepare Rows for Upsert
+   Expands each employee's weekly records into individual output items
+   and adds spreadsheet formulas for KPI achievement, Win Rate, and
+   Average Deal Size.
+
+4. Prepare Team Records
+   Converts processed records into a consistent team-level record
+   structure, including the employee's department, before writing them
+   to the shared team records sheet.
+
+The Google Sheets nodes handle the actual creation and upsert actions.
+The code below prepares and routes the data used by those nodes.
+
+
+----------------------------------------------------------------------
+1. CODE NODE: Prepare Employee Records
+----------------------------------------------------------------------
+
+What it does:
+- Reads raw form responses, employee records, and spreadsheet metadata.
+- Matches each submitted employee name against the employee register.
+- Normalizes the reporting week and submission timestamp.
+- Validates employee status, reporting week, timestamp, and KPI values.
+- Sends invalid submissions to the validation-log branch.
+- Generates a unique Record_ID for valid employee/week combinations.
+- Keeps the latest valid submission when duplicate records exist.
+- Returns valid records, invalid records, sheet metadata, and a summary.
+
+Code:
+
+const responses = $('Get row(s) in sheet')
+  .all().map(item => item.json);
+
+const employees = $('Get Employees')
+  .all().map(item => item.json);
+
+const sheets = $('Get Spreadsheet Metadata')
+  .first().json.sheets
+  .map(sheet => sheet.properties);
+
+const metrics = [
+  "New Leads Contacted",
+  "Calls / Meetings Completed",
+  "Deals Closed",
+  "Revenue Generated ($)",
+  "Qualified Leads",
+  "New Opportunities Created",
+  "Proposals Sent",
+  "Deals Lost"
+];
+
+
+// Normalize employee names for matching.
+function normalizeName(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+
+// Match a form submission to exactly one employee.
+function matchEmployee(record) {
+  const name = normalizeName(record["Employee Name"]);
+
+  const matches = employees.filter(emp =>
+    name !== "" &&
+    normalizeName(emp.Employee_Name) === name
+  );
+
+  const employee = matches.length === 1
+    ? matches[0]
+    : null;
+
+  return {
+    ...record,
+    Employee_ID: employee?.Employee_ID ?? null,
+    Employee_Status: employee?.Status ?? null,
+    Employee_Found: Boolean(employee),
+    Employee_Match_Count: matches.length
+  };
+}
+
+
+// Convert DD/MM/YYYY (or DD/MM/YYYY HH:mm:ss) into ISO format.
+// Invalid calendar dates and invalid time values return null.
+function normalizeDate(value, withTime = false) {
+  const pattern = withTime
+    ? /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/
+    : /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+
+  const match = String(value ?? "").trim().match(pattern);
+
+  if (!match) return null;
+
+  const [, day, month, year] = match;
+
+  const isoDate =
+    `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+
+  const date = new Date(`${isoDate}T00:00:00Z`);
+
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== isoDate
+  ) {
+    return null;
+  }
+
+  if (!withTime) return isoDate;
+
+  const [, , , , hour, minute, second] = match;
+
+  if (
+    Number(hour) > 23 ||
+    Number(minute) > 59 ||
+    Number(second) > 59
+  ) {
+    return null;
+  }
+
+  return `${isoDate}T${hour}:${minute}:${second}`;
+}
+
+
+// Collect all validation errors for one submission.
+function validateRecord(record) {
+  const errors = [];
+
+  if (record.Employee_Match_Count > 1) {
+    errors.push("Ambiguous employee name");
+  } else if (!record.Employee_Found || !record.Employee_ID) {
+    errors.push("Employee not found");
+  }
+
+  if (
+    record.Employee_Found &&
+    normalizeName(record.Employee_Status) !== "active"
+  ) {
+    errors.push("Employee is not active");
+  }
+
+  if (!record.Reporting_Week) {
+    errors.push("Invalid reporting week");
+  } else {
+    const weekDate = new Date(
+      `${record.Reporting_Week}T00:00:00Z`
+    );
+
+    if (weekDate.getUTCDay() !== 1) {
+      errors.push("Reporting week must start on Monday");
+    }
+  }
+
+  if (!record.Last_Submission) {
+    errors.push("Invalid submission timestamp");
+  }
+
+  for (const metric of metrics) {
+    const value = record[metric];
+
+    if (
+      value === null ||
+      value === undefined ||
+      String(value).trim() === "" ||
+      !Number.isFinite(Number(value)) ||
+      Number(value) < 0
+    ) {
+      errors.push(`Invalid metric: ${metric}`);
+    }
+  }
+
+  return errors;
+}
+
+
+// Create a stable key for one employee's report for one week.
+function generateRecordId(record) {
+  return `${record.Employee_ID}_${record.Reporting_Week}`;
+}
+
+
+// Process and validate every form response.
+const validRecords = [];
+const invalidRecords = [];
+
+for (const response of responses) {
+  const record = matchEmployee(response);
+
+  record.Employee_Name = record["Employee Name"];
+
+  record.Reporting_Week =
+    normalizeDate(record["Reporting Week"]);
+
+  record.Last_Submission =
+    normalizeDate(record.Timestamp, true);
+
+  const errors = validateRecord(record);
+
+  if (errors.length > 0) {
+    invalidRecords.push({
+      ...record,
+      Validation_Errors: errors
+    });
+
+    continue;
+  }
+
+  record.Record_ID = generateRecordId(record);
+
+  for (const metric of metrics) {
+    record[metric] = Number(record[metric]);
+  }
+
+  validRecords.push(record);
+}
+
+
+// Keep the latest valid submission for each employee/week key.
+const latestRecords = new Map();
+
+for (const record of validRecords) {
+  const existing = latestRecords.get(record.Record_ID);
+
+  if (
+    !existing ||
+    record.Last_Submission > existing.Last_Submission ||
+    (
+      record.Last_Submission === existing.Last_Submission &&
+      record.row_number > existing.row_number
+    )
+  ) {
+    latestRecords.set(record.Record_ID, record);
+  }
+}
+
+const processedRecords = [...latestRecords.values()];
+
+
+// Return data for the valid-record, validation-log, and sheet branches.
+return [{
+  json: {
+    processedRecords,
+    invalidRecords,
+    sheets,
+
+    processingSummary: {
+      totalSubmissions: responses.length,
+      validSubmissions: validRecords.length,
+      invalidSubmissions: invalidRecords.length,
+      duplicatesRemoved:
+        validRecords.length - processedRecords.length,
+      finalRecords: processedRecords.length
+    }
+  }
+}];
+
+
+----------------------------------------------------------------------
+2. CODE NODE: Prepare Sheet Operations
+----------------------------------------------------------------------
+
+What it does:
+- Receives the processed valid records and spreadsheet metadata.
+- Finds the Employee_Template sheet.
+- Groups records by Employee_ID.
+- Checks whether a sheet for each employee already exists.
+- Returns the sheet IDs and records needed by the following IF branch.
+- The workflow then updates existing employee sheets or creates a new
+  sheet from the template when one does not yet exist.
+
+Code:
+
+const {
+  processedRecords,
+  invalidRecords,
+  sheets,
+  processingSummary
+} = $input.first().json;
+
+
+// Find the employee sheet template.
+const template = sheets.find(
+  sheet => sheet.title === "Employee_Template"
+);
+
+if (!template) {
+  throw new Error("Employee_Template not found");
+}
+
+
+// Group processed records by employee.
+const employeeGroups = new Map();
+
+for (const record of processedRecords) {
+  const employeeId = record.Employee_ID;
+
+  if (!employeeGroups.has(employeeId)) {
+    const existingSheet = sheets.find(
+      sheet => sheet.title === employeeId
+    );
+
+    employeeGroups.set(employeeId, {
+      Employee_ID: employeeId,
+      Employee_Name: record.Employee_Name,
+      Sheet_Name: employeeId,
+      Sheet_Exists: Boolean(existingSheet),
+      Sheet_ID: existingSheet?.sheetId ?? null,
+      Template_ID: template.sheetId,
+      records: []
+    });
+  }
+
+  employeeGroups.get(employeeId)
+    .records.push(record);
+}
+
+
+// Return one item per employee for downstream sheet operations.
+return [...employeeGroups.values()].map(
+  employee => ({
+    json: employee
+  })
+);
+
+
+----------------------------------------------------------------------
+3. CODE NODE: Prepare Rows for Upsert
+----------------------------------------------------------------------
+
+What it does:
+- Receives employee groups from the sheet-operation branch.
+- Creates one output item for each weekly employee record.
+- Adds KPI achievement formulas based on the corresponding weekly
+  target in the KPI_Targets sheet.
+- Calculates Win Rate and Average Deal Size using spreadsheet formulas.
+- Includes Sheet_Name so the following Google Sheets node can write
+  each record to the correct employee sheet.
+
+Code:
+
+const output = [];
+
+
+// Build a KPI achievement formula for the current spreadsheet row.
+function kpiFormula(column, metric) {
+  return `=IFERROR(INDEX(${column}:${column},ROW())/VLOOKUP("${metric}",KPI_Targets!A:B,2,FALSE),"")`;
+}
+
+
+for (const [index, item] of $input.all().entries()) {
+  // Use the employee data directly when available.
+  // Otherwise, recover it from the employee-sheet check node.
+  const employee = Array.isArray(item.json.records)
+    ? item.json
+    : $('Check Employee Sheet').itemMatching(index).json;
+
+
+  // Create one spreadsheet row for every weekly employee record.
+  for (const record of employee.records) {
+    output.push({
+      json: {
+        ...record,
+        Sheet_Name: employee.Sheet_Name,
+
+        // KPI achievement formulas.
+        "Leads KPI": kpiFormula(
+          "F", "New Leads Contacted"
+        ),
+
+        "Meetings KPI": kpiFormula(
+          "G", "Calls / Meetings Completed"
+        ),
+
+        "Deals KPI": kpiFormula(
+          "H", "Deals Closed"
+        ),
+
+        "Revenue KPI": kpiFormula(
+          "I", "Revenue Generated ($)"
+        ),
+
+        "Qualified Leads KPI": kpiFormula(
+          "J", "Qualified Leads"
+        ),
+
+        "Opportunities KPI": kpiFormula(
+          "K", "New Opportunities Created"
+        ),
+
+        // Additional sales performance formulas.
+        "Win Rate":
+          '=IFERROR(INDEX(H:H,ROW())/(INDEX(H:H,ROW())+INDEX(L:L,ROW())),"")',
+
+        "Average Deal Size":
+          '=IFERROR(INDEX(I:I,ROW())/INDEX(H:H,ROW()),"")'
+      },
+
+      pairedItem: { item: index }
+    });
+  }
+}
+
+return output;
+
+
+----------------------------------------------------------------------
+4. CODE NODE: Prepare Team Records
+----------------------------------------------------------------------
+
+What it does:
+- Takes the processed valid records from Prepare Employee Records.
+- Looks up each employee's department using the employee register.
+- Produces a consistent set of fields for the shared Team Records sheet.
+- The following Google Sheets upsert node writes these records to the
+  team-level dataset used by management reporting.
+
+Code:
+
+const records = $input.first().json.processedRecords;
+
+const employees = $('Get Employees').all()
+  .map(item => item.json);
+
+
+const employeeMap = new Map(
+  employees.map(employee => [
+    employee.Employee_ID,
+    employee
+  ])
+);
+
+
+return records.map(record => ({
+  json: {
+    Record_ID: record.Record_ID,
+    Employee_ID: record.Employee_ID,
+    Employee_Name: record.Employee_Name,
+    Department:
+      employeeMap.get(record.Employee_ID)?.Department ?? "",
+    Reporting_Week: record.Reporting_Week,
+    "New Leads Contacted": record["New Leads Contacted"],
+    "Calls / Meetings Completed": record["Calls / Meetings Completed"],
+    "Deals Closed": record["Deals Closed"],
+    "Revenue Generated ($)": record["Revenue Generated ($)"],
+    "Qualified Leads": record["Qualified Leads"],
+    "New Opportunities Created": record["New Opportunities Created"],
+    "Deals Lost": record["Deals Lost"],
+    "Proposals Sent": record["Proposals Sent"]
+  }
+}));
+
+
+----------------------------------------------------------------------
+Workflow 02 — Data Flow Summary
+----------------------------------------------------------------------
+
+Raw Google Form responses
+        |
+        v
+Prepare Employee Records
+        |
+        +---- Invalid records ----> Validation Log
+        |
+        +---- Valid, deduplicated records
+                    |
+                    +----> Prepare Sheet Operations
+                    |          |
+                    |          +---- Existing employee sheet -> Upsert
+                    |          |
+                    |          +---- Missing employee sheet -> Create
+                    |                                  -> Upsert
+                    |
+                    +----> Prepare Team Records
+                               |
+                               v
+                         Team Records upsert
+
+The KPI formula preparation is used on the employee-sheet path before
+the employee records are written to Google Sheets.
+
+
+Implementation notes
+--------------------
+- Keep the n8n node names referenced in the code consistent with the
+  actual workflow node names.
+- The Google Sheets nodes perform the actual validation-log writes,
+  sheet creation, and record upserts; the Code nodes prepare the data.
+- Employee sheet creation depends on the Employee_Template sheet being
+  present in the spreadsheet metadata.
+- KPI formulas depend on the KPI_Targets sheet and the column layout
+  used by the employee-sheet template.
+- This file is a selected code showcase for portfolio review. It does
+  not replace the complete n8n workflow export.
