@@ -13,7 +13,7 @@ This project automates weekly sales performance reporting, from employee KPI dat
 
 **Tools:** n8n, Google Sheets, Google Forms, Gmail, JavaScript
 
-📂 Project Folder: [Sales KPI & Reporting Automation](https://github.com/helenbyelyayeva/data-analytics-portfolio/blob/main/Sales%20KPI%20%26%20Reporting%20Automation/read%20me.md)
+📂 Project Folder: [Sales KPI & Reporting Automation](https://github.com/helenbyelyayeva/data-analytics-portfolio/tree/main/Sales%20KPI%20%26%20Reporting%20Automation)
 
 
 ### 2. Suspicious Activity Monitoring Dashboard
