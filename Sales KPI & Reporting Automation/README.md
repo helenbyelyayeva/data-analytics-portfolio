@@ -27,7 +27,7 @@ It consists of four interconnected workflows:
 2. Gmail sends a weekly reporting email to the sales team.
 3. The email contains reporting instructions, the submission deadline, and a link to the Google Form.
 
-[Sales KPI & Reporting Automation](screenshots/Workflow Architecture/01 — Weekly Email Distribution)
+![Weekly Email Distribution](screenshots/Workflow%20Architecture/01%20—%20Weekly%20Email%20Distribution.png)
 
 ### Workflow 02 — Data Processing & Validation
 
