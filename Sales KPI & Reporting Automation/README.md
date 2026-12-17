@@ -4,6 +4,9 @@ An automated weekly KPI collection, validation, processing, and reporting system
 
 The project automates the sales department's weekly performance reporting process — from collecting employee submissions to generating individual KPI reports, consolidating team performance, and notifying management.
 
+🔗 View the interactive Google Sheets dashboard: 
+[Sales KPI & OKR Tracker](https://docs.google.com/spreadsheets/d/1IFo7AmYZion9w_P4M1rPAxaJ4xVA0y76wmIkOAnLxoI/edit?usp=sharing)
+
 ---
 
 ## 1. Project Overview
