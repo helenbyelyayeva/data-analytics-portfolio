@@ -1,4 +1,4 @@
-# Sales KPI & Reporting Automation
+# Automated KPI Reporting System
 
 An automated weekly KPI collection, validation, processing, and reporting system built with **n8n, Google Sheets, Google Forms, Gmail, JavaScript, and Google Sheets API**.
 

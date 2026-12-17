@@ -7,13 +7,13 @@
 
 ## Projects
 
-### 1.Sales KPI & Reporting Automation
+### 1.Automated KPI Reporting System
 
 This project automates weekly sales performance reporting, from employee KPI data collection and validation to individual performance tracking and management reporting. Using n8n, Google Sheets, and JavaScript, the system processes employee submissions, detects invalid and duplicate records, calculates KPI achievement, monitors missing reports, and generates consolidated team performance reports with automated email notifications.
 
 **Tools:** n8n, Google Sheets, Google Forms, Gmail, JavaScript
 
-📂 Project Folder: [Sales KPI & Reporting Automation](https://github.com/helenbyelyayeva/data-analytics-portfolio/tree/main/Sales%20KPI%20%26%20Reporting%20Automation)
+📂 Project Folder: [Automated KPI Reporting System](https://github.com/helenbyelyayeva/data-analytics-portfolio/tree/main/Sales%20KPI%20%26%20Reporting%20Automation)
 
 
 ### 2. Suspicious Activity Monitoring Dashboard
