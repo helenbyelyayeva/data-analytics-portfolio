@@ -1,0 +1,81 @@
+{
+  "name": "Sales KPI | 01 - Weekly Email Distribution",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                5
+              ],
+              "triggerAtHour": 12
+            }
+          ]
+        }
+
+
+    
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f8c5eba8-44f9-4237-b0e6-b05ab59f0818",
+      "name": "Schedule Trigger"
+    },
+    {
+    
+    
+
+      
+      "parameters": {
+        "sendTo": "manager@example.com",
+        "subject": "Weekly Sales KPI Report",
+        "message": "=\n<div style=\"max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#1F2937;background:#FFFFFF;font-size:15px;line-height:1.6;\">\n\n  <h1 style=\"margin:0;color:#2563EB;font-size:26px;\">\n    Weekly KPI Submission\n  </h1>\n\n  <p style=\"margin:8px 0 24px;color:#64748B;\">\n    Sales Department | Weekly Submission\n  </p>\n\n  <div style=\"height:3px;background:#2563EB;margin-bottom:24px;\"></div>\n\n  <p>Hello team,</p>\n\n  <p>\n    Please complete the weekly KPI form to report your sales performance for the reporting week.\n  </p>\n\n  <div style=\"background:#F1F5F9;border-radius:8px;padding:20px;margin:24px 0;\">\n    <strong>Submission Deadline</strong><br>\n    Monday, 10:00 AM\n  </div>\n\n  <p style=\"margin:28px 0;\">\n    <a href=\"YOUR_GOOGLE_FORM_URL\"\n       style=\"display:inline-block;background:#2563EB;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:8px;\">\n      Open Weekly KPI Form\n    </a>\n  </p>\n\n  <p>\n    Please select the Monday of the reporting week when completing the form.\n  </p>\n\n  <p>\n    Please ensure all information is accurate and submitted before the deadline.\n  </p>\n\n  <p>Thank you for your cooperation!</p>\n\n  <p>\n    Best regards,<br>\n    Sales Operations Team\n  </p>\n\n  <div style=\"border-top:1px solid #E2E8F0;margin-top:28px;padding-top:16px;color:#64748B;font-size:12px;\">\n    <strong>Sales KPI &amp; Reporting Automation</strong><br>\n    Automated System Notification\n  </div>\n\n</div>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "6eb220b1-e121-48fb-bb0e-cbdeacfb404f",
+      "name": "Send a message",
+      "webhookId": "f09d1f9e-8520-449f-b931-28ba1880ac77"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e018f3f9-052e-4a98-920c-ff32d47f5899",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "99b0d8eeb860767f6db31565d3ee81560537a26bb7fdc24b98c87b35ae9a431b"
+  },
+  "nodeGroups": [],
+  "id": "jJTstdcrpJ0w48gk",
+  "tags": []
+}

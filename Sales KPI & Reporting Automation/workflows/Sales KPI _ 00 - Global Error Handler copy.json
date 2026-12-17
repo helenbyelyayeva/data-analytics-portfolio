@@ -1,0 +1,62 @@
+{
+  "name": "Sales KPI | 00 - Global Error Handler.",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d624acca-0056-477b-ad61-b6ff8883164c",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "manager@example.com",
+        "subject": "={{ 'Automation Error | ' + $json.workflow.name }}",
+        "message": "=\n{{ `\n<div style=\"max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#1F2937;background:#FFFFFF;font-size:15px;line-height:1.6;\">\n\n  <h1 style=\"margin:0;color:#B91C1C;font-size:26px;\">\n    Automation Error\n  </h1>\n\n  <p style=\"margin:8px 0 24px;color:#64748B;\">\n    System Monitoring | Error Notification\n  </p>\n\n  <div style=\"height:3px;background:#B91C1C;margin-bottom:24px;\"></div>\n\n  <p>\n    An error occurred in the Sales KPI &amp; Reporting Automation system.\n  </p>\n\n  <div style=\"background:#F1F5F9;border-radius:8px;padding:20px;margin:24px 0;\">\n\n    <p style=\"margin:0 0 12px;\">\n      <strong>Status:</strong>\n      <span style=\"color:#B91C1C;font-weight:bold;\">Failed</span>\n    </p>\n\n    <p style=\"margin:0 0 12px;\">\n      <strong>Workflow:</strong><br>\n      ${$json.workflow?.name ?? 'Unknown workflow'}\n    </p>\n\n    <p style=\"margin:0 0 12px;\">\n      <strong>Failed Node:</strong><br>\n      ${$json.execution?.lastNodeExecuted ?? 'Unknown node'}\n    </p>\n\n    <p style=\"margin:0 0 12px;\">\n      <strong>Error Message:</strong><br>\n      ${$json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'Unknown error'}\n    </p>\n\n    <p style=\"margin:0 0 12px;\">\n      <strong>Execution ID:</strong><br>\n      ${$json.execution?.id ?? 'Not available'}\n    </p>\n\n    <p style=\"margin:0;\">\n      <strong>Detected At:</strong><br>\n      ${$now.setZone('Europe/Chisinau').toFormat('dd/MM/yyyy HH:mm:ss')}\n    </p>\n\n  </div>\n\n  <p>\n    Please review the failed execution in n8n and resolve the issue.\n  </p>\n\n  ${$json.execution?.url\n    ? '<p style=\"margin:28px 0;\"><a href=\"YOUR_DASHBOARD_URL\"' +\n      $json.execution.url +\n      '\" style=\"display:inline-block;background:#B91C1C;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:8px;\">View Failed Execution</a></p>'\n    : ''}\n\n  <div style=\"border-top:1px solid #E2E8F0;margin-top:28px;padding-top:16px;color:#64748B;font-size:12px;\">\n    <strong>Sales KPI &amp; Reporting Automation</strong><br>\n    Automated System Notification\n  </div>\n\n</div>\n` }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2a560a8b-1032-4b32-9219-67b3d35fcb5c",
+      "name": "Send a message",
+      "webhookId": "0a9d99bd-0fa1-4767-abec-e58869f6f296"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2fd7773e-0d2b-44e6-bc14-41822c9de638",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "99b0d8eeb860767f6db31565d3ee81560537a26bb7fdc24b98c87b35ae9a431b"
+  },
+  "nodeGroups": [],
+  "id": "BhdpBMXPMLxaE8JO",
+  "tags": []
+}

@@ -1,0 +1,515 @@
+{
+  "name": "Sales KPI | 03 — Management Reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9e76e9de-b799-4ddb-a116-5b2fd328cb7a",
+      "name": "Get Team Records"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "1be87107-20b5-40df-80b9-f18a920eb405",
+      "name": "Get Employees",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c2a0a29b-496c-4984-b837-f3aba72c07dd",
+      "name": "Get KPI Targets",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst records = $('Get Team Records').all()\n  .map(item => item.json);\n\nconst targets = $('Get KPI Targets').all()\n  .map(item => item.json);\n\nconst employees = $('Get Employees').all()\n  .map(item => item.json);\n\n// Active sales employees\nconst activeEmployees = employees.filter(employee =>\n  String(employee.Status).trim().toLowerCase() === 'active' &&\n  String(employee.Department).trim().toLowerCase() === 'sales'\n);\n\nconst teamSize = activeEmployees.length;\n\nif (teamSize === 0) {\n  throw new Error('No active sales employees found');\n}\n\n// KPI targets\nconst targetMap = new Map(\n  targets.map(target => [\n    target.Metric,\n    Number(target.Weekly_Target)\n  ])\n);\n\nconst metrics = [\n  \"New Leads Contacted\",\n  \"Calls / Meetings Completed\",\n  \"Deals Closed\",\n  \"Revenue Generated ($)\",\n  \"Qualified Leads\",\n  \"New Opportunities Created\",\n  \"Deals Lost\",\n  \"Proposals Sent\"\n];\n\nconst kpiNames = {\n  \"New Leads Contacted\": \"Leads KPI\",\n  \"Calls / Meetings Completed\": \"Meetings KPI\",\n  \"Deals Closed\": \"Deals KPI\",\n  \"Revenue Generated ($)\": \"Revenue KPI\",\n  \"Qualified Leads\": \"Qualified Leads KPI\",\n  \"New Opportunities Created\": \"Opportunities KPI\"\n};\n\nfor (const metric of Object.keys(kpiNames)) {\n  if (!Number.isFinite(targetMap.get(metric)) ||\n      targetMap.get(metric) <= 0) {\n    throw new Error(`Invalid KPI target: ${metric}`);\n  }\n}\n\n// Group records by reporting week\nconst weeklyGroups = new Map();\n\nfor (const record of records) {\n  if (String(record.Department).trim().toLowerCase() !== 'sales') {\n    continue;\n  }\n\n  const week = record.Reporting_Week;\n\n  if (!weeklyGroups.has(week)) {\n    weeklyGroups.set(week, []);\n  }\n\n  weeklyGroups.get(week).push(record);\n}\n\n// Calculate weekly team performance\nconst output = [];\n\nfor (const [week, rows] of weeklyGroups) {\n\n  const result = {\n    Record_ID: `WEEK_${week}`,\n    Reporting_Week: week,\n    Department: \"Sales\",\n    Team_Size: teamSize,\n    Employees_Reported: new Set(\n      rows.map(row => row.Employee_ID)\n    ).size\n  };\n\n  // Total actual results\n  for (const metric of metrics) {\n    result[metric] = rows.reduce(\n      (sum, row) => sum + Number(row[metric]),\n      0\n    );\n  }\n\n  // Team targets and KPI achievement\n  for (const [metric, kpiName] of Object.entries(kpiNames)) {\n\n    const teamTarget = targetMap.get(metric) * teamSize;\n\n    result[`${metric} Target`] = teamTarget;\n\n    result[kpiName] =\n      result[metric] / teamTarget;\n  }\n\n  // Team Win Rate\n  const closed = result[\"Deals Closed\"];\n  const lost = result[\"Deals Lost\"];\n  const revenue = result[\"Revenue Generated ($)\"];\n\n  result[\"Win Rate\"] =\n    closed + lost > 0\n      ? closed / (closed + lost)\n      : null;\n\n  // Average Deal Size\n  result[\"Average Deal Size\"] =\n    closed > 0 ? revenue / closed : null;\n\n  output.push({ json: result });\n}\n\nreturn output.sort((a, b) =>\n  a.json.Reporting_Week.localeCompare(\n    b.json.Reporting_Week\n  )\n);\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        0
+      ],
+      "id": "d6c75b09-cd98-4ff9-b07c-3db44ea64a8e",
+      "name": "Calculate Team Performance"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Record_ID"
+          ],
+          "schema": [
+            {
+              "id": "Record_ID",
+              "displayName": "Record_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reporting_Week",
+              "displayName": "Reporting_Week",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Team_Size",
+              "displayName": "Team_Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Employees_Reported",
+              "displayName": "Employees_Reported",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "New Leads Contacted",
+              "displayName": "New Leads Contacted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calls / Meetings Completed",
+              "displayName": "Calls / Meetings Completed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deals Closed",
+              "displayName": "Deals Closed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Revenue Generated ($)",
+              "displayName": "Revenue Generated ($)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qualified Leads",
+              "displayName": "Qualified Leads",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "New Opportunities Created",
+              "displayName": "New Opportunities Created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deals Lost",
+              "displayName": "Deals Lost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Proposals Sent",
+              "displayName": "Proposals Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "New Leads Contacted Target",
+              "displayName": "New Leads Contacted Target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calls / Meetings Completed Target",
+              "displayName": "Calls / Meetings Completed Target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deals Closed Target",
+              "displayName": "Deals Closed Target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Revenue Generated ($) Target",
+              "displayName": "Revenue Generated ($) Target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qualified Leads Target",
+              "displayName": "Qualified Leads Target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "New Opportunities Created Target",
+              "displayName": "New Opportunities Created Target",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Leads KPI",
+              "displayName": "Leads KPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Meetings KPI",
+              "displayName": "Meetings KPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deals KPI",
+              "displayName": "Deals KPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Revenue KPI",
+              "displayName": "Revenue KPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qualified Leads KPI",
+              "displayName": "Qualified Leads KPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Opportunities KPI",
+              "displayName": "Opportunities KPI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Win Rate",
+              "displayName": "Win Rate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Average Deal Size",
+              "displayName": "Average Deal Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "a6fb0f7e-ed50-4347-b9ea-f885b8b5a20a",
+      "name": "Upsert Management Dashboard",
+      "executeOnce": false,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ==========================================\n// 1. RETRIEVE DATA SOURCES\n// ==========================================\n\nconst employees = $('Get Employees')\n  .all().map(item => item.json);\n\nconst records = $('Get Team Records')\n  .all().map(item => item.json);\n\n\n// ==========================================\n// 2. DETERMINE PREVIOUS REPORTING WEEK\n// ==========================================\n\nconst reportingWeek = $now\n  .setZone('Europe/Chisinau')\n  .startOf('week')\n  .minus({ weeks: 1 })\n  .toISODate();\n\n\n// ==========================================\n// 3. FILTER ACTIVE SALES EMPLOYEES\n// ==========================================\n\nconst activeEmployees = employees.filter(employee =>\n  String(employee.Status).trim().toLowerCase() === 'active' &&\n  String(employee.Department).trim().toLowerCase() === 'sales'\n);\n\n\n// ==========================================\n// 4. IDENTIFY SUBMITTED REPORTS\n// ==========================================\n\nconst weeklyRecords = records.filter(record =>\n  record.Reporting_Week === reportingWeek\n);\n\nconst submittedIds = new Set(\n  weeklyRecords.map(record => record.Employee_ID)\n);\n\nconst submittedEmployees = activeEmployees.filter(employee =>\n  submittedIds.has(employee.Employee_ID)\n);\n\nconst missingEmployees = activeEmployees.filter(employee =>\n  !submittedIds.has(employee.Employee_ID)\n);\n\n\n// ==========================================\n// 5. CALCULATE SUBMISSION RATE\n// ==========================================\n\nconst totalEmployees = activeEmployees.length;\nconst submittedCount = submittedEmployees.length;\nconst missingCount = missingEmployees.length;\n\nconst submissionRate = totalEmployees > 0\n  ? submittedCount / totalEmployees\n  : 0;\n\n\n// ==========================================\n// 6. RETURN SUBMISSION SUMMARY\n// ==========================================\n\nreturn [{\n  json: {\n    Reporting_Week: reportingWeek,\n    Department: \"Sales\",\n    Total_Employees: totalEmployees,\n    Submitted_Count: submittedCount,\n    Missing_Count: missingCount,\n    Submission_Rate: submissionRate,\n\n    Submitted_Employees: submittedEmployees.map(employee => ({\n      Employee_ID: employee.Employee_ID,\n      Employee_Name: employee.Employee_Name\n    })),\n\n    Missing_Employees: missingEmployees.map(employee => ({\n      Employee_ID: employee.Employee_ID,\n      Employee_Name: employee.Employee_Name,\n      Email: employee.Emails\n    }))\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        192
+      ],
+      "id": "f1a98d50-5d81-456e-a528-3fd1a8c18ad4",
+      "name": "Check Missing Submissions"
+    },
+    {
+      "parameters": {
+        "sendTo": "=manager@example.com",
+        "subject": "={{ 'Weekly Sales KPI Report | ' + $json.Reporting_Week }}",
+        "message": "=\n{{ `\n<div style=\"max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#1F2937;background:#FFFFFF;font-size:15px;line-height:1.6;\">\n\n  <h1 style=\"margin:0;color:#2563EB;font-size:26px;\">\n    Weekly Sales KPI Report\n  </h1>\n\n  <p style=\"margin:8px 0 24px;color:#64748B;\">\n    Sales Department | Management Reporting\n  </p>\n\n  <div style=\"height:3px;background:#2563EB;margin-bottom:24px;\"></div>\n\n  <p>\n    <strong>Reporting Week:</strong>\n    ${DateTime.fromISO($json.Reporting_Week).toFormat('dd MMM yyyy')}\n    –\n    ${DateTime.fromISO($json.Reporting_Week).plus({ days: 4 }).toFormat('dd MMM yyyy')}\n  </p>\n\n  <h3 style=\"font-size:18px;margin:24px 0 12px;\">\n    Submission Summary\n  </h3>\n\n  <div style=\"background:#F1F5F9;border-radius:8px;padding:20px;margin-bottom:24px;\">\n\n    <table style=\"width:100%;border-collapse:collapse;\">\n\n      <tr>\n        <td style=\"width:50%;padding:8px 12px 20px 0;vertical-align:top;\">\n          <span style=\"color:#64748B;font-size:13px;\">Total Employees</span><br>\n          <strong style=\"font-size:28px;color:#1F2937;\">\n            ${$json.Total_Employees}\n          </strong>\n        </td>\n\n        <td style=\"width:50%;padding:8px 0 20px 12px;vertical-align:top;\">\n          <span style=\"color:#64748B;font-size:13px;\">Reports Submitted</span><br>\n          <strong style=\"font-size:28px;color:#15803D;\">\n            ${$json.Submitted_Count}\n          </strong>\n        </td>\n      </tr>\n\n      <tr>\n        <td style=\"padding:8px 12px 8px 0;vertical-align:top;\">\n          <span style=\"color:#64748B;font-size:13px;\">Missing Reports</span><br>\n          <strong style=\"font-size:28px;color:${$json.Missing_Count > 0 ? '#B91C1C' : '#15803D'};\">\n            ${$json.Missing_Count}\n          </strong>\n        </td>\n\n        <td style=\"padding:8px 0 8px 12px;vertical-align:top;\">\n          <span style=\"color:#64748B;font-size:13px;\">Submission Rate</span><br>\n          <strong style=\"font-size:28px;color:#2563EB;\">\n            ${($json.Submission_Rate * 100).toFixed(0)}%\n          </strong>\n        </td>\n      </tr>\n\n    </table>\n\n  </div>\n\n  <h3 style=\"font-size:18px;margin:24px 0 12px;\">\n    Employees with Missing Reports\n  </h3>\n\n  ${$json.Missing_Count > 0\n    ? '<ul style=\"padding-left:22px;\">' +\n      $json.Missing_Employees.map(\n        employee => '<li style=\"margin-bottom:6px;\">' +\n        employee.Employee_Name + '</li>'\n      ).join('') +\n      '</ul>'\n    : '<p style=\"color:#15803D;\">All employees submitted their reports.</p>'\n  }\n\n  <p style=\"margin-top:24px;\">\n    View the full team performance report, including weekly KPI achievement, revenue trends, and sales performance metrics.\n  </p>\n\n  <p style=\"margin:28px 0;\">\n    <a href=\"YOUR_MANAGEMENT_DASHBOARD_URL\"\n       style=\"display:inline-block;background:#2563EB;color:#FFFFFF;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:8px;\">\n      Open Management Dashboard\n    </a>\n  </p>\n\n  <div style=\"border-top:1px solid #E2E8F0;margin-top:28px;padding-top:16px;color:#64748B;font-size:12px;\">\n    <strong>Sales KPI &amp; Reporting Automation</strong><br>\n    Automated System Notification\n  </div>\n\n</div>\n` }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        192
+      ],
+      "id": "91636843-92e1-4c49-b082-858a11666291",
+      "name": "Send Management Report",
+      "webhookId": "99f29392-b549-4ee2-803d-5006728e0f82"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        0
+      ],
+      "id": "7c34fa43-f935-4695-952a-73d419808b73",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Team Records": {
+      "main": [
+        [
+          {
+            "node": "Get KPI Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get KPI Targets": {
+      "main": [
+        [
+          {
+            "node": "Get Employees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Employees": {
+      "main": [
+        [
+          {
+            "node": "Calculate Team Performance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Team Performance": {
+      "main": [
+        [
+          {
+            "node": "Upsert Management Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Management Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Check Missing Submissions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Missing Submissions": {
+      "main": [
+        [
+          {
+            "node": "Send Management Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Management Report": {
+      "main": [
+        []
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get Team Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b1490a80-b8da-46df-a637-226935f8f992",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "99b0d8eeb860767f6db31565d3ee81560537a26bb7fdc24b98c87b35ae9a431b"
+  },
+  "nodeGroups": [],
+  "id": "AciZcx0eGGEXiQMu",
+  "tags": []
+}
