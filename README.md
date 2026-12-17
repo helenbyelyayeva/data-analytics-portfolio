@@ -7,7 +7,15 @@
 
 ## Projects
 
-### 1. Suspicious Activity Monitoring Dashboard
+### 1.Sales KPI & Reporting Automation
+
+This project automates weekly sales performance reporting, from employee KPI data collection and validation to individual performance tracking and management reporting. Using n8n, Google Sheets, and JavaScript, the system processes employee submissions, detects invalid and duplicate records, calculates KPI achievement, monitors missing reports, and generates consolidated team performance reports with automated email notifications.
+
+**Tools:** n8n, Google Sheets, Google Forms, Gmail, JavaScript
+
+
+
+### 2. Suspicious Activity Monitoring Dashboard
 
 This project explores transaction data to identify potentially suspicious customer and card activity. Using SQL for data analysis and Tableau for visualization, the dashboard highlights unusual spending patterns, high-risk merchant categories, geographic transaction trends, and cards operating across multiple states.
 
@@ -18,7 +26,7 @@ This project explores transaction data to identify potentially suspicious custom
 ---
 
 
-### 2. Shipping Container Delivery Performance Analysis
+### 3. Shipping Container Delivery Performance Analysis
 
 This project analyzes container shipment data to evaluate delivery performance and prediction accuracy. The analysis includes data cleaning, feature engineering, KPI calculation, vessel and route performance analysis, monthly delivery trends, and data visualization.
 
@@ -28,7 +36,7 @@ This project analyzes container shipment data to evaluate delivery performance a
 
 ---
 
-### 3. Sales Performance Dashboard
+### 4. Sales Performance Dashboard
 
 This project analyzes sales data using pivot tables, KPIs, and an interactive spreadsheet dashboard. Google Apps Script was used to automate data preparation by calculating year, customer rating category, delivery category, and order value segment.
 
