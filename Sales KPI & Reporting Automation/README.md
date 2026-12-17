@@ -49,6 +49,9 @@ This workflow processes submitted KPI records and distributes them across employ
 10. Insert or update employee records in Google Sheets.
 11. Prepare team-level records and update the consolidated reporting data.
 
+![Weekly Data Processing](screenshots/Workflow%20Architecture/02%20—%20Weekly%20Data%20Processing.png)
+
+
 **Data handling:**
 
 - Valid records are inserted or updated in the corresponding employee sheets.
@@ -72,6 +75,8 @@ This workflow consolidates employee-level performance data into a team reporting
 7. Identify employees who have not submitted their weekly reports.
 8. Generate and email a management summary.
 
+![Management Reporting](screenshots/Workflow%20Architecture/03%20—%20Management%20Reporting.png)
+
 **Management reporting includes:**
 
 - Total employees.
@@ -92,6 +97,8 @@ When a workflow execution fails, the system sends an automated email notificatio
 - Error message.
 - Execution ID.
 - Detection timestamp.
+
+![Global Error Handler](screenshots/Workflow%20Architecture/00%20—%20Global%20Error%20Handler.png)
 
 This provides visibility into technical failures and helps identify issues requiring investigation.
 
@@ -129,6 +136,14 @@ The system calculates individual and team-level KPI achievement.
 `Revenue Generated / Deals Closed`
 
 Team KPI targets are calculated by multiplying individual weekly targets by the number of active sales employees.
+
+### Employee KPI Tracker — Table
+
+![Employee KPI Tracker Table](screenshots/Employee%20KPI%20Tracker%20—%20table.png)
+
+### Employee KPI Tracker — Charts
+
+![Employee KPI Tracker Charts](screenshots/Employee%20KPI%20Tracker%20—%20charts.png)
 
 ---
 
@@ -177,6 +192,10 @@ The validation logic includes:
 - Numeric KPI validation.
 - Negative value detection.
 - Duplicate submission identification.
+
+### Validation Log
+
+![Validation Log](screenshots/Validation%20Log.png)
 
 Invalid records are excluded from the reporting process and stored in a separate Validation Log with the corresponding error messages.
 
