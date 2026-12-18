@@ -1,0 +1,20 @@
+AI SALES PERFORMANCE ANALYST — Посібник із налаштування | v1.0
+
+1. СТВОРІТЬ ПРОЄКТ
+У ChatGPT створіть окремий Project з назвою AI Sales Performance Analyst. У налаштуваннях проєкту відкрийте поле інструкцій (Project instructions) і вставте повний текст agent_instructions.txt. Назви елементів інтерфейсу можуть відрізнятися залежно від версії застосунку.
+
+2. ДОДАЙТЕ МАТЕРІАЛИ
+Завантажте до файлів проєкту analytics_methodology.txt, output_requirements.txt, agent_test_cases.txt, Sales Performance Dashboard.xlsx та sales.webp. README.md і updateCalculatedColumns.js можна також додати як оригінальні референси. Посібник не потрібно завантажувати агенту. ZIP спочатку розпакуйте. Не змінюйте оригінальний Excel. Інструкція викладача стосується Claude Cowork і соціальних мереж; цей проєкт є свідомою адаптацією її структури звіту для ChatGPT та аналітики продажів, а не буквальним виконанням вимоги щодо платформи.
+
+3. ПЕРЕВІРТЕ РОЛЬ ТА ПЕРШИЙ АНАЛІЗ
+Перший запит: «Що ти маєш робити в цьому проєкті? Опиши свої завдання, джерела, правила, результати та обмеження. Поки не запускай аналіз».
+Потім: “Run a full sales performance analysis using only the DB sheet of Sales Performance Dashboard.xlsx. Validate and prepare the data, calculate all six KPIs, generate the standalone interactive HTML dashboard, PDF report, chat summary, editable PowerPoint presentation and validated dataset. Do not include new-data. Verify and reconcile all results.”
+Перевірте результати за agent_test_cases.txt. Очікувана базова кількість — 4 000 замовлень, виручка — $4,083,724.41. Не вважайте збіг двох показників достатнім тестом.
+
+4. ПЕРЕВІРТЕ ОНОВЛЕННЯ ТА НЕЗАЛЕЖНИЙ ДАТАСЕТ
+Запит: “Validate and append the new-data sheet to the approved DB baseline. Detect duplicates and conflicts, generate calculated columns, reconcile the updated dataset, provide the Update Summary and regenerate all outputs. Preserve the original workbook.”
+Очікуваний результат за умови успішної валідації — 5 000 замовлень і $5,109,775.74. Повторіть оновлення на вже оновленій базі: дублікати не повинні додаватися. Збережіть останній перевірений файл бази окремо. Для наступного оновлення надайте його агенту, якщо він недоступний у проєкті.
+Після цього завантажте інший сумісний датасет і попросіть провести незалежний аналіз без об'єднання з DB. Перевірте формули, фільтри HTML (зокрема без інтернету), PDF і редагованість PPTX. Зафіксуйте помилки, виправте інструкції та повторіть тести.
+
+ВАЖЛИВО
+Агент запускається за вашим запитом після завантаження файлів. Автоматичне відстеження Google Sheets, API, n8n та планувальник не налаштовані й не потрібні для першої версії. Для створення файлів потрібні доступні в чаті інструменти аналізу даних і генерації артефактів; якщо їх немає, агент має чесно повідомити про обмеження. Не публікуйте конфіденційні дані в портфоліо; автономний HTML може містити вбудовані дані. Усі інструкції агента англійською, цей посібник українською. Пакет інструкцій готовий до тестування, але не є підтвердженням успішного тестування агента.

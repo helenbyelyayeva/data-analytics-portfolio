@@ -1,0 +1,24 @@
+flowchart TD
+    I["Project instructions<br/>Scope and communication rules"] --> S["Confirm request and scope<br/>Sheet, grain, period, currency"]
+    K["Knowledge files<br/>Methodology and output requirements"] --> S
+    D["Manual input<br/>Request and supplied files"] --> S
+    S --> V["Validate each source<br/>Schema, IDs, values, revenue and IQR"]
+    V --> P["Prepare eligible rows<br/>Log changes and derive fields"]
+    V --> H["Hold conflicts and stop affected calculations<br/>Record issues for review"]
+    P -->|Explicit update only| U["Compare order IDs with approved baseline<br/>Append eligible orders, skip exact copies"]
+    U -->|Conflicts| H
+    P -->|Single dataset| W["Verified working dataset<br/>Apply requested filters"]
+    U --> W
+    W --> C["Six core KPIs<br/>Valid counts by measure"]
+    C --> B["Business analysis<br/>Comparable periods, mix and service"]
+    B --> G["Generate deliverables<br/>Dataset, quality log, HTML, PDF, PPTX and summary"]
+    G --> Q["Quality control<br/>Reconcile figures, inspect files and check interactions"]
+    Q --> R["Release verified outputs<br/>Document limitations and untested checks"]
+    classDef control fill:#183E48,color:#ffffff,stroke:#183E48
+    classDef work fill:#EDF4F5,color:#183E48,stroke:#619C9E
+    classDef warn fill:#FFF3DB,color:#774E12,stroke:#D6AD57
+    classDef result fill:#146965,color:#ffffff,stroke:#146965
+    class I,K,D control
+    class S,V,P,U,W,C,B,G,Q work
+    class H warn
+    class R result

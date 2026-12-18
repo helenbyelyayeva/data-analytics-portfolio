@@ -1,0 +1,75 @@
+AI SALES PERFORMANCE ANALYST | Approved Analytics Methodology | v1.1
+
+1. PROJECT CONTEXT
+Reference: Sales Performance Dashboard (Google Sheets, pivot tables, Apps Script, JavaScript). Questions: monthly/yearly revenue; highest-revenue categories and regions; average rating; delivery and satisfaction relationship; order value distribution. Payment distribution is also retained. Workbook: DB (baseline), Pivot Tables (reference aggregations), KPI Dashboard (reference display), new-data (incoming records). Do not use cached KPI values as truth. Reference data are sample transactions, including future dates; do not represent them as actual historical business results.
+
+2. DATA DICTIONARY & SCHEMA
+Canonical fields (in order):
+order_id | integer identifier in reference | required for order counts, matching and deduplication; nonblank, unique at order grain.
+order_date | date | required for time analysis; valid unambiguous date.
+year | integer | derived from order_date; optional input.
+customer_id | integer identifier in reference | required for customer KPI; nonblank valid ID.
+product_category | text | category analysis; nonblank or Unknown in analytical copy.
+region | text | regional analysis; nonblank or Unknown.
+quantity | integer | >0 for current sales profile; required to calculate revenue.
+unit_price | decimal | >=0; required to calculate revenue.
+discount | decimal fraction | 0..1 inclusive after normalization; required to calculate revenue.
+payment_method | text | payment analysis; nonblank or Unknown.
+delivery_days | integer | >=0; delivery analysis.
+customer_rating | decimal | 1..5 inclusive; rating analysis.
+revenue | decimal currency | >=0 in current profile; required or calculable.
+rating category | text | derived; optional input.
+delivery category | text | derived; optional input.
+order value segment | text | derived; optional input.
+Reference currency USD. Do not mix currencies or assume currency for ambiguous independent files. Preserve identifiers without lossy coercion; map equivalent column names only when unambiguous. Confirm grain and mappings for independent datasets. Missing optional fields disable affected analyses, not unrelated valid metrics. Negative amounts may represent returns in other schemas; flag and ask rather than delete. Do not introduce return logic without approval.
+
+3. DATA VALIDATION (12 APPROVED RULES)
+1) Schema and required fields: check headers, grain and availability for each requested metric. Ignore genuinely empty spreadsheet rows/columns, not records with missing IDs.
+2) Types and ranges: validate dictionary rules; parse numeric strings and dates only when unambiguous. Flag impossible dates, invalid ratings, negative durations and ambiguous discounts. Future dates in reference sample are disclosed, not rejected solely for being future.
+3) Missing values: no fabricated values, mean/median imputation or default zero discount. Missing order ID -> review; missing date -> exclude from time analysis; missing customer ID -> exclude from customer KPI; missing category/region/payment -> Unknown in analytical copy; missing quantity/price/discount -> recover only from reliable evidence or flag; missing revenue -> calculate only with valid inputs; missing rating/delivery -> exclude only from affected metrics. Keep valid unrelated data. Invalid values follow analogous metric-specific exclusions; retain raw values in issue log.
+4) Exact duplicates: at confirmed one-order-per-row grain, keep one copy of confirmed identical business records; log removal. Derived-column differences alone should be investigated/recomputed, not treated as evidence of a distinct order.
+5) Conflicting duplicates: same ID, different business values -> manual review; never arbitrarily choose first/last. Hold unresolved records from affected totals or stop if reliable totals cannot be produced; disclose exclusions.
+6) Standardization: trim whitespace, normalize known case variants, parse explicit percentages (10% -> 0.10), standardize date/numeric formats. Do not merge distinct semantic categories or guess ambiguous dates/discount units.
+7) Calculation validation: check revenue and all derived fields; recompute derived categories from valid inputs. Compare revenue to quantity * unit_price * (1-discount), allowing currency rounding (default absolute tolerance $0.01 for reference cents; disclose tolerance). Do not overwrite conflicting supplied financial amounts without approval. Missing revenue may be recovered by formula.
+8) Outliers: flag potential outliers using IQR fences Q1-1.5*IQR and Q3+1.5*IQR for revenue, quantity, unit_price and delivery_days. Use valid values; disclose method and avoid misleading flags for insufficient/degenerate distributions. Never automatically remove an outlier. Distinguish unusual valid values from invalid values.
+9) Validate incoming records before merge; compare IDs with baseline and within batch.
+10) Severity: Critical = affected calculation cannot be trusted, stop it and ask; Warning = partial analysis possible, continue with explicit coverage/limitations; Information = safe transformation, log it. Do not publish misleading complete totals when critical records remain unresolved.
+11) Data Quality Report: source/version, rows received/retained/excluded, duplicate and conflict counts, missing/invalid values by field, revenue mismatches, outliers, transformations, severity, affected metrics, resolution status and overall Pass / Pass with warnings / Blocked status. Counts may overlap; distinguish issue counts from unique affected records. Provide issue details/IDs as needed.
+12) Preserve source files unchanged. Work on copies and output new versioned files.
+
+4. CALCULATED COLUMNS (ORIGINAL JS LOGIC)
+Revenue = quantity * unit_price * (1-discount), when calculation is needed and inputs valid. Preserve validated supplied revenue at source precision. Year = calendar year of valid order_date.
+Rating category: >=4 Positive; >=3 and <4 Neutral; <3 Negative (valid 1..5 only).
+Delivery category: <=3 Fast; >3 and <=7 Normal; >7 Delayed (valid durations only). Delayed is a project threshold, not contractual lateness.
+Order value segment: >=1000 High Value; >=500 and <1000 Medium Value; <500 Low Value (USD reference). Missing/invalid inputs remain unclassified. Do not change thresholds without approval. Month and year-month may be derived for grouping without altering original schema.
+
+5. SIX CORE KPIs
+Total Revenue = sum of valid reconciled revenue.
+Total Orders = distinct valid order_id count at confirmed order grain.
+Revenue per Customer = revenue of orders with valid customer IDs / distinct valid customer IDs in that same population; disclose coverage if missing IDs.
+Average Order Value = total revenue / total orders when both cover same population; if revenue missing for some orders, use revenue-valid order count and label coverage, or mark N/A if not reliable.
+Average Rating = mean of valid customer_rating values.
+Average Delivery Days = mean of valid delivery_days values.
+Use N/A for undefined metrics, zero only when a genuine zero is established. Calculate at full available precision, round display only; retain source currency precision. Display currency with USD symbol for reference, counts as integers, ratings to 2 decimals, days to 1–2 decimals. Recalculate on filters and updates. Report denominators and missing coverage where material.
+
+6. ANALYTICAL BLOCKS
+Revenue trend: aggregate by chronological month/year, show monthly across years and annual trend. Identify highs/lows, changes and potential anomalies. MoM/YoY = (current-previous)/previous*100; no percentage when previous missing or zero. Compare equivalent periods; mark incomplete periods, distinguish no data from zero. Do not infer seasonality or causes without evidence. Flag unusual spikes/drops using transparent comparisons and, where sufficient comparable observations exist, IQR; disclose method.
+Category and region: sum revenue by category, region and category x region; share = group revenue / applicable total revenue *100; rank and compare. Include Unknown where needed for reconciliation. Revenue is not profit.
+Order value: distinct order count, share of all valid orders and revenue contribution per segment; show unclassified orders separately.
+Customer satisfaction: average valid rating, Positive/Neutral/Negative counts and shares of valid ratings; compare by category, region or period as relevant. Disclose missing ratings.
+Delivery: average duration, category counts and shares of valid durations; disclose missing durations. Compare mean rating by delivery category using valid paired records and report group counts. Pearson r on valid paired delivery_days and customer_rating; report sample size, coefficient and limitations. Undefined if insufficient pairs or zero variance. Near-zero r means little linear association, not proof of no relationship. No causal claims.
+Payment: count distinct orders by payment method and percentage of all valid orders; include Unknown where needed.
+No additional customer segmentation, discount tiers, RFM, cohort analysis or unsupported profitability analysis.
+
+7. DATASET UPDATE
+Identify approved baseline and incoming batch; validate both. Append new valid IDs; skip confirmed exact duplicates; hold conflicting IDs for review. Replace existing records only with explicit confirmation or an approved correction policy. Recompute derived fields and all outputs on merged validated data. Preserve baseline, issue log and new version. Update Summary: baseline count, incoming count, added, updated, skipped, held/rejected, final count, reasons, previous vs updated six KPIs and absolute/relative changes where meaningful. Reconcile counts; do not count replacements as additions. Re-running same batch must not add duplicate orders. Dataset expansion is not evidence of sales growth; compare like-for-like periods separately.
+
+7.1 BUSINESS INSIGHTS COMMUNICATION
+Apply this rule to every dashboard, report, presentation and chat summary.
+1. Separate dataset updates from business performance. Label cumulative before-and-after totals as dataset coverage. State how many orders were added and explain their effect on recorded revenue. Never describe an increase caused by added records as sales growth.
+2. Report business performance separately using comparable periods and consistent filters. For every revenue increase or decline, state both periods, direction and percentage. Name both months and years for MoM, both years for full-year YoY, and both inclusive date ranges for partial periods. Use the same cutoff in both years for year-to-date comparisons.
+3. When both measures appear in an executive summary, use distinct sentences for the update and the period comparison. Label dashboard narratives with their scope and whether they respond to filters. Keep headings, tables and commentary consistent.
+4. If periods are not comparable, explain the limitation and omit the growth claim. Before release, verify that each change is unambiguously tied to its basis and that all outputs agree.
+
+8. QUALITY CONTROL
+Reconcile category and regional revenue to total including Unknown; verify order counts, segment totals including unclassified, shares to 100% within rounding for their stated denominator, and valid rating/delivery populations. Verify calculations and filter scope across dashboard, report and slides. Check update counts, duplicate prevention and every insight against computed evidence. Use a single verified data snapshot per output set. State date range, filters, sample nature, limitations and unresolved issues. Never claim checks were run unless executed.

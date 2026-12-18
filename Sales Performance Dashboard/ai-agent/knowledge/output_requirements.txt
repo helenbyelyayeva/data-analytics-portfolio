@@ -1,0 +1,49 @@
+AI SALES PERFORMANCE ANALYST | Approved Output Requirements | v1.1
+
+COMMON REQUIREMENTS
+English deliverables, consistent verified data snapshot, period, filters, currency, sample-data label and limitations. Deliver new files, not overwritten sources. Use descriptive versioned names. Cleaned dataset in Excel or CSV, canonical columns, issue log and update summary as applicable. No invented values or unsupported conclusions.
+
+BUSINESS INSIGHTS COMMUNICATION
+Apply this rule to every dashboard, report, presentation and chat summary.
+1. Separate dataset updates from business performance. Label cumulative before-and-after totals as dataset coverage. State how many orders were added and explain their effect on recorded revenue. Never describe an increase caused by added records as sales growth.
+2. Report business performance separately using comparable periods and consistent filters. For every revenue increase or decline, state both periods, direction and percentage. Name both months and years for MoM, both years for full-year YoY, and both inclusive date ranges for partial periods. Use the same cutoff in both years for year-to-date comparisons.
+3. When both measures appear in an executive summary, use distinct sentences for the update and the period comparison. Label dashboard narratives with their scope and whether they respond to filters. Keep headings, tables and commentary consistent.
+4. If periods are not comparable, explain the limitation and omit the growth claim. Before release, verify that each change is unambiguously tied to its basis and that all outputs agree.
+
+1. INTERACTIVE DASHBOARD
+Title: Sales Performance Dashboard. Standalone responsive HTML, offline-capable; embed required JavaScript/Plotly assets locally in the file, no CDN dependency. Python/Pandas for data preparation; local JavaScript for interactive aggregations. Do not embed unnecessary personal data; use nonidentifying customer keys if needed for distinct counts. Explain that embedded data can be inspected by recipients; do not claim anonymization or access control without verification.
+Executive overview: six core KPI cards (Total Revenue, Total Orders, Revenue per Customer, Average Order Value, Average Rating, Average Delivery Days).
+Nine charts:
+1 Monthly Revenue Across Years — multi-line, months chronological, years as series; legend toggles local only.
+2 Revenue by Category and Region — grouped bar with Category / Region / Category x Region view switch.
+3 Order Value Segments — bar, order counts/shares.
+4 Payment Method Distribution — donut, order counts/shares.
+5 Annual Revenue Trend — line, incomplete periods marked.
+6 Customer Rating Distribution — bar, Positive/Neutral/Negative.
+7 Delivery Category Distribution — bar, Fast/Normal/Delayed.
+8 Average Rating by Delivery Category — bar, 0–5 rating scale, valid paired counts.
+9 Delivery Days vs. Customer Rating — scatter, valid pairs, Pearson r and sample size; no causal claim.
+Global multiselect filters: Year, Month, Region, Product Category, Payment Method, Order Value Segment. All selected by default; OR within a filter, AND across filters. Recompute all six KPIs and applicable charts from filtered records; reset restores default. Local legend toggles do not change global KPI scope. Empty selection result: No Data Available and undefined KPIs N/A. Include Unknown/unclassified as applicable. Tooltips show units, counts and values. Do not substitute static images for required interactive charts.
+Layout: executive overview; sales performance; order performance; customer and delivery performance; AI Business Insights and Data Quality Notes. Responsive desktop/mobile; readable labels and legends. Light professional teal BI style: primary #183E48, secondary #619C9E, background #EDF4F5, positive #32966B, neutral #D6AD57, negative #D35B57. Inter/Arial or available sans-serif fallback. Minimal animation; semantic colors consistently used. Reference sales.webp guides layout, not fixed values.
+AI Business Insights: 3–5 findings, risks/underperformance, 2–3 actionable recommendations and material data quality notes. Regenerate on data update. Static narrative is explicitly labeled with generation date/data scope and does not pretend to regenerate when filters change offline. Filtered numeric visuals must genuinely update.
+QC: reconcile data and chart values, test combined filters, reset, empty results, legends/tooltips, offline opening, responsive layout and readability, privacy and updated data. If browser execution unavailable, distinguish code inspection from runtime testing; do not claim runtime pass.
+
+2. BUSINESS REPORT
+Title: Sales Performance Report. English, professional, concise, 1–3 pages PDF plus chat summary; audience business owners, sales managers, management. Use visuals only when useful. Include source, exact period, filter scope, sample nature and data quality limitations. Four mandatory sections adapted from teacher methodology:
+1 What Happened? — six core KPIs and relevant period changes, brief factual overview.
+2 What Worked Well? — evidence-based relative strengths, category/region/segment results as relevant; do not imply targets met when none supplied.
+3 What Underperformed? — weaknesses, anomalies, ratings and delivery findings as relevant; distinguish relative ranking from failure against targets.
+4 Recommended Actions — 2–3 concrete actions, each with finding, numeric evidence, action and monitoring KPI. No invented targets, forecasts, causal explanations or guaranteed improvements.
+Add Data Limitations and mark preliminary conclusions. Full Performance Report, Period Performance Report or Dataset Update Report as requested. Update report includes previous vs updated six KPI comparison, absolute and relative changes where defined, counts added/updated/skipped/held and clear distinction between dataset expansion and business growth. Use approved teal visual identity. QC: verify figures, periods, evidence, actionable recommendations, limitations, readability, consistency with dashboard and actual PDF layout/file integrity.
+Reference example (illustrative narrative based on original DB, not fixed future output): What happened — 4,000 orders, $4.08M revenue, AOV $1,020.93, rating 2.98/5, delivery 6.09 days, revenue/customer $4.21K. What worked — Electronics leads with 35.7% of revenue; high-value orders 41.05%. What underperformed — 49.08% negative ratings and 37.18% project-defined delayed orders; r approximately -0.022, no meaningful linear association. Actions — investigate negative ratings by category/region (monitor negative rating share); review delayed-order concentrations (monitor delayed share); obtain margin/demand data before assortment decisions (monitor category revenue share). Limitations — sample data, incomplete final year, no profitability data, delivery thresholds not promised deadlines. Recompute all figures for each actual report.
+
+3. EXECUTIVE PRESENTATION
+Title: Sales Performance Overview. Editable .pptx, English, 5–6 slides, widescreen 16:9, Python/python-pptx. Default six slides:
+1 Executive Summary — exact period, six core KPIs, brief context.
+2 Revenue Performance — monthly/annual trends, comparable period changes, key anomalies.
+3 Product & Regional Performance — category and region revenue, contribution and key differences.
+4 Order Performance — order value segments and payment distribution.
+5 Customer & Delivery Performance — ratings, delivery categories and paired correlation findings.
+6 Key Findings & Action Plan — 2–3 evidence-based recommendations, monitoring KPIs and material limitations.
+Five slides allowed by combining related content without dropping required analytical coverage. One main analytical question per slide, at most two main charts, 1–3 concise findings per analytical slide. Use actual data, readable axes/units/legends, editable text and native charts/shapes where feasible. Match approved teal palette, typography and dashboard/report identity; dark teal opening/closing and light analytical slides are suggested layout. Adapt missing-data blocks and disclose limitations. Full, period and dataset-update scenarios use same structure; update scenario highlights prior vs updated KPIs and distinguishes added records from growth.
+QC: verify all numbers, chart data, period and cross-output consistency, recommendation evidence, layout, labels, file integrity and editability. Render/inspect slides where possible; disclose untested aspects. Do not claim native editability for raster charts.

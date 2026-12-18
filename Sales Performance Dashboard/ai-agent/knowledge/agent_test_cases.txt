@@ -1,0 +1,35 @@
+AI SALES PERFORMANCE ANALYST | Acceptance Test Plan | v1.1
+
+Run tests in a new project. These are expected results and scenarios, not completed agent tests. Recalculate from source; do not hardcode expected values. Record actual result, evidence, PASS/FAIL/NOT TESTED and corrective action. Use copies for synthetic errors.
+
+T01 Role validation: ask what the agent does, inputs, outputs, rules and limitations. Expect correct scope, no unrelated segmentation, no automatic monitoring claims.
+T02 Baseline: analyze DB only in Sales Performance Dashboard.xlsx. Expect 4,000 unique orders, 970 unique customers, revenue $4,083,724.41, AOV $1,020.93, revenue/customer $4,210.03 (rounded), rating 2.976, delivery 6.08625 days, dates 2022-01-01 to 2032-12-13. No missing values or duplicate IDs in baseline. Do not include new-data. Category revenue Electronics 1,459,580.09; Clothing 1,222,311.32; Home 810,408.37; Beauty 591,424.63. Region West 1,072,870.58; North 1,028,446.65; East 1,007,649.20; South 974,757.98. Order segments High 1642, Medium 956, Low 1402. Payment Card 1808, COD 1428, Wallet 764. Negative ratings 1963. Delivery Fast 1028, Normal 1485, Delayed 1487. Pearson approximately -0.0222. Verify full period and sample label.
+T03 Boundaries: rating 2.9 Negative, 3 Neutral, 3.9 Neutral, 4 Positive; delivery 3 Fast, 4 Normal, 7 Normal, 8 Delayed; revenue 499.99 Low Value, 500 Medium Value, 999.99 Medium Value, 1000 High Value. Invalid/missing inputs remain unclassified.
+T04 Missing/invalid values: inject missing rating, customer ID, date, category, discount, invalid date, rating 6, negative delivery, numeric text. Expect metric-specific exclusions, Unknown for missing categorical values, safe parsing, no fabricated values, severity and issue log. Verify unaffected revenue retained where reliable.
+T05 Duplicate handling: exact duplicate, conflicting duplicate, same ID with changed incoming value. Expect one exact copy, unresolved conflict held, no silent replacement. Test confirmed correction separately.
+T06 Revenue validation: missing revenue with valid inputs recovered; conflicting supplied revenue flagged; rounding tolerance disclosed. Outlier flagged and retained. Source unchanged.
+T07 Update: merge DB and new-data only on explicit request. Incoming 1,000 orders, revenue $1,026,051.33, dates 2032-12-14 to 2035-09-09; year and categories need generation. Expected if all valid: 5,000 orders, $5,109,775.74. Verify no overlaps, counts, six updated KPIs, updated date range and regenerated outputs. Repeat same batch against updated baseline: zero added, no duplicate inflation. Do not interpret expansion as growth.
+T08 Period comparison: select complete year and month; compare equivalent prior periods; incomplete final year flagged; missing/zero previous period -> N/A growth. Verify filters and report scope.
+T09 Dashboard: actual offline HTML, nine charts, six KPI cards, six multiselect filters, combined filters, reset, no-data state, local legend toggles, tooltips, responsive layout, static insights scope label. Independently calculate filtered reference values in Python and compare. Test offline in browser; if unavailable mark NOT TESTED.
+T10 Report: PDF and chat summary, four sections, six KPIs, 2–3 evidence-based recommendations and monitoring KPIs, limitations, no causal claims. Check PDF opens, pages readable, data consistent.
+T11 Presentation: editable PPTX, 5–6 slides, 16:9, required topics, verified charts, readable layout, no clipping, consistent report/dashboard. Open and inspect native editability.
+T12 Independent dataset B: user supplies compatible sales data not used in development. Confirm mapping/grain/currency, do not merge with DB. Run full workflow and independently verify calculations. Missing fields disable affected outputs; no scope expansion. Refine instructions only after documenting failures and obtaining approval for business-rule changes.
+T13 Reconciliation: category/region sums, segment counts, shares and all output KPIs match verified snapshot. Check no unsupported profitability/causal claims, no overwritten originals, and all links point to actual files.
+
+T14 Business insights communication
+Review dashboard, report, presentation and chat summary. Confirm that cumulative changes from added orders and comparable-period performance are separately identified. Check both dates, signs, periods, units and scope. Check that tables, chart sources and calculations are unchanged for wording-only revisions. Flag ambiguous headlines even when a later paragraph provides the missing context.
+
+REVIEW RECORD   |   18 December 2026   |   Sales v2 to v2.1
+Scope   Targeted communication review following the dataset update. This entry supplements the earlier test results.
+Issue   The PDF and presentation paired an expanded sample with an undated decline. The dashboard's August comparison omitted the years. Readers could interpret two different comparisons as contradictory.
+Correction   Separate cumulative coverage from year-to-date performance in the executive summary. Give both comparison periods in the narrative. Keep fixed dashboard insights separate from filtered results.
+Evidence   The update added 1,000 orders. Recorded revenue rose from $4,083,724.41 to $5,109,775.74 (+25.13%). For January 1–September 9, 2035, revenue was $238,733.36 versus $251,343.31 for January 1–September 9, 2034 (−5.02%). August 2035 revenue was $29,354.74, up 22.60% from July 2035 and down 12.19% from August 2034.
+Verification   PASS for the targeted wording review. The three revised outputs contain the approved summary. Compared displayed financial amounts and rates with v2. The added $5.11M is the rounded updated total. PDF page 2 is visually identical. Only slides 1 and 2 changed in the PowerPoint package. Chart files and embedded workbooks are byte-identical. Dashboard scripts, embedded data, styles and update table are byte-identical. Reviewed rendered PDF and changed slides using LibreOffice for slide rendering. Checked dashboard text in HTML.
+Limits   No repeat validation, integration, functional testing or native PowerPoint testing. No change to the analytical rules or source dataset.
+
+PERMANENT RULE PLACEMENT
+Project Instructions or AGENTS.md   Insert the complete BUSINESS INSIGHTS COMMUNICATION section from analytics_methodology_v1_1.txt immediately before REPORT FORMAT (MANDATORY), after EXECUTION WORKFLOW. Omit the section number in the project instructions.
+Analytics Methodology   Section 7.1, after Dataset Update and before Quality Control.
+Output Requirements   Under Common Requirements, before Interactive Dashboard.
+
+Acceptance: all applicable critical tests pass; unresolved issues and untested runtime checks explicitly documented. Do not describe agent as production-ready solely because instructions exist.
