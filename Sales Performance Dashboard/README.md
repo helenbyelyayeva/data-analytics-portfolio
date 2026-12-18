@@ -49,3 +49,6 @@ It automatically creates:
 
 The script processes all rows in one batch and writes the updated data back to the spreadsheet.
 
+## AI-Powered Extension
+
+The original dashboard was extended into an [AI Sales Performance Analyst](ai-agent/README.md), a reusable ChatGPT-based workflow that validates and analyzes sales datasets, handles incremental updates and duplicate records, and generates interactive dashboards, PDF reports, and editable executive presentations.
