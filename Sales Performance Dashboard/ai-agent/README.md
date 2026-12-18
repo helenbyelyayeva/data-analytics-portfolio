@@ -42,7 +42,7 @@ The sample covers January 2024–December 2025, with 402 distinct customers. One
 
 | Artifact | Open or download |
 |---|---|
-| Interactive dashboard — six KPIs, nine charts, six global filters | [HTML dashboard](examples/independent/Independent_Dashboard_v1.html) |
+| Interactive dashboard — six KPIs, nine charts, six global filters | [HTML dashboard](https://helenbyelyayeva.github.io/data-analytics-portfolio/Sales%20Performance%20Dashboard/ai-agent/examples/independent/Independent_Dashboard_v1.html) |
 | Business report — findings, risks, actions and monitoring KPIs | [PDF report](examples/independent/Independent_Report_v1.pdf) |
 | Executive presentation — six editable slides | [PowerPoint](examples/independent/Independent_Overview_v1.pptx) |
 | Synthetic input and validated workbook with quality log | [Input XLSX](examples/independent/Independent_Sales_Test.xlsx) · [Validated XLSX](examples/independent/Independent_Validated_v1.xlsx) |
